@@ -4,25 +4,9 @@
 // Level i (1-6): word length = i+2. Each level's answer literally contains
 // every letter of the previous level's answer plus exactly one new letter —
 // so every letter a player has ever used to spell a word stays required in
-// every word that follows. Each chain below was mined from a real English
-// dictionary and frequency list and verified to satisfy that rule exactly
-// (see find_chains2.py / verify_chains.py in the project scratchpad).
+// every word that follows. CHAINS lives in chains.js (shared with the CI
+// validator in scripts/validate-chains.js) and is loaded before this file.
 // ---------------------------------------------------------------------------
-
-const CHAINS = [
-  ['BET', 'BELT', 'BELTS', 'SUBTLE', 'STUMBLE', 'STUMBLED'],
-  ['RIG', 'GIRL', 'GRAIL', 'GARLIC', 'GLACIER', 'CLEARING'],
-  ['SOD', 'PODS', 'POSED', 'POISED', 'IMPOSED', 'PROMISED'],
-  ['GET', 'GATE', 'GREAT', 'GATHER', 'GATHERS', 'SHORTAGE'],
-  ['ROE', 'ROPE', 'PRONE', 'PERSON', 'RESPOND', 'SPLENDOR'],
-  ['SHE', 'HERS', 'HORSE', 'ASHORE', 'ROACHES', 'POACHERS'],
-  ['ICE', 'MICE', 'MINCE', 'INCOME', 'DEMONIC', 'COMEDIAN'],
-  ['CAP', 'CAMP', 'CRAMP', 'CRAMPS', 'CAMPERS', 'COMPARES'],
-  ['PIT', 'TRIP', 'TRIPE', 'PERMIT', 'PERMITS', 'IMPOSTER'],
-  ['ROT', 'SORT', 'SPORT', 'SPROUT', 'POSTURE', 'PROUDEST'],
-  ['ODE', 'RODE', 'ADORE', 'ROAMED', 'COMRADE', 'COMPARED'],
-  ['NAP', 'PAIN', 'PLAIN', 'ALPINE', 'SPANIEL', 'EXPLAINS'],
-];
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const TOTAL_LEVELS = 6;

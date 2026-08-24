@@ -1,0 +1,22 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-chains:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check word chains are structurally valid
+        run: node scripts/validate-chains.js
+      - name: Check JS files parse
+        run: |
+          node --check chains.js
+          node --check script.js
