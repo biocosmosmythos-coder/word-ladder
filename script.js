@@ -83,6 +83,7 @@ const boxesEl = document.getElementById('boxes');
 const trayEl = document.getElementById('tray');
 const railEl = document.getElementById('rail');
 const feedbackEl = document.getElementById('feedback');
+const gameStatusEl = document.getElementById('game-status');
 const hintBtn = document.getElementById('hint-btn');
 const hintPipsEl = document.getElementById('hint-pips');
 const checkBtn = document.getElementById('check-btn');
@@ -101,6 +102,14 @@ function renderLevel() {
   renderRail();
   renderBoxes();
   renderTray();
+  announce(`Level ${state.currentLevel + 1} of ${TOTAL_LEVELS}. Make a ${currentLevelState().answer.length}-letter word.`);
+}
+
+function announce(message) {
+  gameStatusEl.textContent = '';
+  window.setTimeout(() => {
+    gameStatusEl.textContent = message;
+  }, 0);
 }
 
 function renderRail() {
@@ -108,8 +117,16 @@ function renderRail() {
   for (let i = 0; i < TOTAL_LEVELS; i++) {
     const rung = document.createElement('li');
     rung.className = 'rung';
-    if (i < state.currentLevel) rung.classList.add('done');
-    else if (i === state.currentLevel) rung.classList.add('current');
+    if (i < state.currentLevel) {
+      rung.classList.add('done');
+      rung.setAttribute('aria-label', `Level ${i + 1}, completed`);
+    } else if (i === state.currentLevel) {
+      rung.classList.add('current');
+      rung.setAttribute('aria-label', `Level ${i + 1}, current level`);
+      rung.setAttribute('aria-current', 'step');
+    } else {
+      rung.setAttribute('aria-label', `Level ${i + 1}, not completed`);
+    }
 
     const tick = document.createElement('span');
     tick.className = 'rung-tick';
@@ -129,16 +146,26 @@ function renderBoxes() {
   const lvl = currentLevelState();
   boxesEl.innerHTML = '';
   lvl.boxes.forEach((tileId, idx) => {
-    const box = document.createElement('div');
+    const box = document.createElement('button');
+    box.type = 'button';
     box.className = 'box';
-    if (lvl.lockedBoxes[idx]) box.classList.add('locked');
+    box.setAttribute('aria-label', `Letter position ${idx + 1}, empty`);
+    if (lvl.lockedBoxes[idx]) {
+      box.classList.add('locked');
+      box.disabled = true;
+    }
     if (tileId) {
       const tile = lvl.tiles.find((t) => t.id === tileId);
       box.textContent = tile.letter;
       box.classList.add('filled');
       if (!lvl.lockedBoxes[idx]) {
+        box.setAttribute('aria-label', `Letter position ${idx + 1}, ${tile.letter}. Remove letter`);
         box.addEventListener('click', () => returnTileFromBox(idx));
+      } else {
+        box.setAttribute('aria-label', `Letter position ${idx + 1}, ${tile.letter}, revealed by hint`);
       }
+    } else {
+      box.disabled = true;
     }
     boxesEl.appendChild(box);
   });
@@ -152,6 +179,9 @@ function renderTray() {
     const el = document.createElement('button');
     el.className = state.usedLetters.has(tile.letter) ? 'tile familiar' : 'tile';
     el.textContent = tile.letter;
+    el.dataset.tileId = tile.id;
+    const letterType = state.usedLetters.has(tile.letter) ? 'previously used letter' : 'new letter';
+    el.setAttribute('aria-label', `Place ${letterType} ${tile.letter}`);
     el.addEventListener('click', () => placeTile(tile.id));
     trayEl.appendChild(el);
   });
@@ -160,6 +190,7 @@ function renderTray() {
 function updateHintUI() {
   const remaining = TOTAL_HINTS - state.hintsUsed;
   hintBtn.disabled = remaining <= 0;
+  hintPipsEl.setAttribute('aria-label', `${remaining} of ${TOTAL_HINTS} hints remaining`);
   hintPipsEl.innerHTML = '';
   for (let i = 0; i < TOTAL_HINTS; i++) {
     const pip = document.createElement('span');
@@ -181,7 +212,9 @@ function placeTile(tileId) {
   lvl.boxes[emptyIdx] = tile.id;
   renderBoxes();
   renderTray();
+  announce(`${tile.letter} placed in position ${emptyIdx + 1}.`);
   if (lvl.boxes.every((b) => b !== null)) checkAnswer();
+  else trayEl.querySelector('button')?.focus();
 }
 
 function returnTileFromBox(boxIdx) {
@@ -195,6 +228,8 @@ function returnTileFromBox(boxIdx) {
   feedbackEl.className = 'feedback';
   renderBoxes();
   renderTray();
+  announce(`${tile.letter} removed from position ${boxIdx + 1}.`);
+  trayEl.querySelector(`[data-tile-id="${tile.id}"]`)?.focus();
 }
 
 function checkAnswer() {
@@ -276,6 +311,7 @@ function showWinScreen() {
   gameEl.classList.add('hidden');
   winScreenEl.classList.remove('hidden');
   document.getElementById('win-hints').textContent = `${TOTAL_HINTS - state.hintsUsed} of ${TOTAL_HINTS} hints left unused.`;
+  document.getElementById('win-heading').focus();
 }
 
 // ---------------------------------------------------------------------------
