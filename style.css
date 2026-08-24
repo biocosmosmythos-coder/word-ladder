@@ -1,0 +1,434 @@
+/* ---------------------------------------------------------------------------
+   Word Ladder — a wood-and-brass climb: warm parchment/ink by day,
+   lantern-lit workshop by night. Six rungs, one word each.
+--------------------------------------------------------------------------- */
+
+:root {
+  --bg: #f6f1e4;
+  --surface: #ffffff;
+  --surface-2: #ede6d3;
+  --border: #d9cca8;
+  --text: #241f14;
+  --text-muted: #7a6f55;
+  --accent: #a66a16;
+  --accent-strong: #8a5711;
+  --accent-contrast: #fffaf0;
+  --success: #2f8f63;
+  --error: #c23f49;
+  --rail-off: #d9cca8;
+  --familiar: #3f7f6c;
+  --familiar-strong: #336655;
+
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Work Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "SFMono-Regular", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #191510;
+    --surface: #241e15;
+    --surface-2: #2e2618;
+    --border: #453a26;
+    --text: #f4eedf;
+    --text-muted: #a79c82;
+    --accent: #e3a542;
+    --accent-strong: #f0b665;
+    --accent-contrast: #1b1508;
+    --success: #4fb286;
+    --error: #e77680;
+    --rail-off: #3a3222;
+    --familiar: #63b79e;
+    --familiar-strong: #7cc7b0;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #191510;
+  --surface: #241e15;
+  --surface-2: #2e2618;
+  --border: #453a26;
+  --text: #f4eedf;
+  --text-muted: #a79c82;
+  --accent: #e3a542;
+  --accent-strong: #f0b665;
+  --accent-contrast: #1b1508;
+  --success: #4fb286;
+  --error: #e77680;
+  --rail-off: #3a3222;
+  --familiar: #63b79e;
+  --familiar-strong: #7cc7b0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  padding: 32px 16px;
+}
+
+#game {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Wordmark ---------------------------------------------------------------- */
+
+.wordmark {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.wordmark h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(2.1rem, 6vw, 2.6rem);
+  text-wrap: balance;
+}
+
+/* Level rail --------------------------------------------------------------- */
+
+.rail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.rung {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.rung-tick {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 2px solid var(--rail-off);
+  color: var(--text-muted);
+  background: var(--surface);
+  flex-shrink: 0;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.rung-line {
+  flex: 1;
+  height: 2px;
+  background: var(--rail-off);
+  transition: background 0.2s;
+}
+
+.rung.done .rung-tick {
+  border-color: var(--success);
+  color: var(--success);
+  background: var(--surface);
+}
+
+.rung.done .rung-line {
+  background: var(--success);
+}
+
+.rung.current .rung-tick {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* Stage --------------------------------------------------------------------- */
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.boxes {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.boxes.shake {
+  animation: shake 0.4s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+.box {
+  width: 46px;
+  height: 46px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--text);
+  cursor: default;
+  transition: border-color 0.2s, transform 0.15s;
+}
+
+.box.filled {
+  cursor: pointer;
+  border-color: var(--text-muted);
+}
+
+.box.filled:hover {
+  transform: translateY(-2px);
+}
+
+.box.locked {
+  border-color: var(--success);
+  color: var(--success);
+  cursor: default;
+  transform: none;
+}
+
+.boxes.success .box {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.feedback {
+  min-height: 1.4em;
+  text-align: center;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.feedback.success {
+  color: var(--success);
+}
+
+.feedback.error {
+  color: var(--error);
+}
+
+.tray {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 48px;
+  padding: 14px;
+  background: var(--surface-2);
+  border-radius: 10px;
+  width: 100%;
+}
+
+.tile {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.12s;
+}
+
+.tile:hover {
+  background: var(--accent-strong);
+  transform: translateY(-2px);
+}
+
+.tile:active {
+  transform: translateY(0);
+}
+
+.tile.familiar {
+  background: var(--familiar);
+}
+
+.tile.familiar:hover {
+  background: var(--familiar-strong);
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-dot.new {
+  background: var(--accent);
+}
+
+.legend-dot.familiar {
+  background: var(--familiar);
+}
+
+/* Controls ------------------------------------------------------------------ */
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 11px 22px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.btn-primary:hover {
+  background: var(--accent-strong);
+}
+
+.hint-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-hint {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn-hint:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hint-pips {
+  display: flex;
+  gap: 5px;
+}
+
+.pip {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: background 0.2s, transform 0.2s;
+}
+
+.pip.spent {
+  background: var(--rail-off);
+  transform: scale(0.75);
+}
+
+/* Win screen ------------------------------------------------------------------ */
+
+.win-screen {
+  text-align: center;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.win-screen h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(2rem, 6vw, 2.5rem);
+  color: var(--success);
+  text-wrap: balance;
+}
+
+.win-screen p {
+  margin: 0 0 10px;
+  color: var(--text-muted);
+}
+
+.hidden {
+  display: none !important;
+}
