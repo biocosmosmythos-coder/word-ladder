@@ -64,6 +64,18 @@
   box-sizing: border-box;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
@@ -217,6 +229,7 @@ body {
   color: var(--text);
   cursor: default;
   transition: border-color 0.2s, transform 0.15s;
+  padding: 0;
 }
 
 .box.filled {
@@ -228,11 +241,21 @@ body {
   transform: translateY(-2px);
 }
 
+.box:focus-visible,
+.tile:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .box.locked {
   border-color: var(--success);
   color: var(--success);
   cursor: default;
   transform: none;
+}
+
+.box:disabled {
+  opacity: 1;
 }
 
 .boxes.success .box {

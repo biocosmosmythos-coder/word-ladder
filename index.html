@@ -16,12 +16,13 @@
       <h1>Word Ladder</h1>
     </div>
 
-    <ol id="rail" class="rail"></ol>
+    <ol id="rail" class="rail" aria-label="Game progress"></ol>
 
     <section class="stage">
-      <div id="boxes" class="boxes"></div>
-      <p id="feedback" class="feedback"></p>
-      <div id="tray" class="tray"></div>
+      <div id="boxes" class="boxes" role="group" aria-label="Current word"></div>
+      <p id="feedback" class="feedback" aria-live="polite" aria-atomic="true"></p>
+      <p id="game-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div id="tray" class="tray" role="group" aria-label="Available letters"></div>
       <div id="legend" class="legend hidden">
         <span class="legend-item"><span class="legend-dot new"></span>new letter</span>
         <span class="legend-item"><span class="legend-dot familiar"></span>seen before</span>
@@ -32,13 +33,13 @@
       <button id="check-btn" class="btn btn-primary">Check</button>
       <div class="hint-group">
         <button id="hint-btn" class="btn btn-hint">Use Hint</button>
-        <div id="hint-pips" class="hint-pips" role="status" aria-label="Hints remaining"></div>
+        <div id="hint-pips" class="hint-pips" role="status" aria-live="polite" aria-label="Hints remaining"></div>
       </div>
     </footer>
   </main>
 
   <section id="win-screen" class="win-screen hidden">
-    <h1>You reached the top.</h1>
+    <h1 id="win-heading" tabindex="-1">You reached the top.</h1>
     <p id="win-hints"></p>
     <button id="play-again-btn" class="btn btn-primary">Play Again</button>
   </section>
